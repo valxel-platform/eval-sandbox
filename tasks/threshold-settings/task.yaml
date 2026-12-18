@@ -1,0 +1,12 @@
+id: threshold-settings
+kind: config
+title: Crop levels from the job's settings
+description: 'Agronomists want to tune each crop''s level per farm without a release. Add
+
+  `soil_thresholds: dict[str, float]` to the job''s `Settings` (environment variable
+
+  `JOB_SOIL_THRESHOLDS`, a JSON object of crop to percent, empty by default). `threshold(crop,
+
+  overrides=None)` and `alerts(readings, overrides=None)` in `src/job/soil.py` take those overrides:
+
+  a crop in them uses its value, any other crop keeps today''s level. Add tests.'

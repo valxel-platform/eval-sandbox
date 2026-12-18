@@ -1,0 +1,53 @@
+diff --git a/src/job/settings.py b/src/job/settings.py
+index 5219589..f8c57a6 100644
+--- a/src/job/settings.py
++++ b/src/job/settings.py
+@@ -14,6 +14,7 @@ class Settings(BaseSettings):
+     # The job's own Postgres: its run history and lock. Without one, runs keep no history, so missed
+     # runs and overlapping runs can't be detected (fine for a local try, not for an environment).
+     database_url: str = ""
++    soil_thresholds: dict[str, float] = {}  # crop -> percent, over soil.THRESHOLDS
+     keep_runs_days: int = 90  # the example work: how long run records are kept
+     log_level: str = "INFO"
+     # The product's data class (general | payments | phi): audit records must reach Kafka over TLS,
+diff --git a/src/job/soil.py b/src/job/soil.py
+index 93d8cd6..6486f1d 100644
+--- a/src/job/soil.py
++++ b/src/job/soil.py
+@@ -31,7 +31,9 @@ class Alert:
+     threshold: float
+ 
+ 
+-def threshold(crop: str) -> float:
++def threshold(crop: str, overrides: dict[str, float] | None = None) -> float:
++    if overrides and crop in overrides:
++        return overrides[crop]
+     return THRESHOLDS.get(crop, DEFAULT_THRESHOLD)
+ 
+ 
+@@ -49,11 +51,11 @@ def latest(readings: list[Reading]) -> dict[str, Reading]:
+     return out
+ 
+ 
+-def alerts(readings: list[Reading]) -> list[Alert]:
++def alerts(readings: list[Reading], overrides: dict[str, float] | None = None) -> list[Alert]:
+     """An alert for each field whose latest reading is below its crop's level, by field id."""
+     out = []
+     for field_id, r in sorted(latest(readings).items()):
+-        level = threshold(r.crop)
++        level = threshold(r.crop, overrides)
+         if r.moisture < level:
+             out.append(Alert(field_id, r.crop, r.moisture, level))
+     return out
+diff --git a/tests/test_soil.py b/tests/test_soil.py
+index 88f8368..0bd07cf 100644
+--- a/tests/test_soil.py
++++ b/tests/test_soil.py
+@@ -31,3 +31,7 @@ def test_a_field_below_its_level_gets_an_alert():
+ 
+ def test_a_field_that_recovered_gets_none():
+     assert alerts([r("f1", 0, 10), r("f1", 1, 40)]) == []
++
++
++def test_an_override_changes_a_crops_level():
++    assert threshold("corn", {"corn": 30.0}) == 30.0 and threshold("soy", {"corn": 30.0}) == 22.0

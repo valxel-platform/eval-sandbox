@@ -1,0 +1,12 @@
+id: dry-streak
+kind: feature
+title: Alert on dry streaks
+description: 'A field can dip below its crop''s level for several readings in a row and recover just
+
+  before the run, so its latest reading looks fine. Add `dry_streaks(readings, length=3)` to
+
+  `src/job/soil.py`: the ids of the fields, sorted, that had at least `length` consecutive readings
+
+  (in time order, whatever the input order) below their crop''s level. A reading at or above the level
+
+  ends a streak. Add tests for it.'

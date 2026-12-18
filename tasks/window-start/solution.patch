@@ -1,0 +1,25 @@
+diff --git a/src/job/soil.py b/src/job/soil.py
+index 76257e9..93d8cd6 100644
+--- a/src/job/soil.py
++++ b/src/job/soil.py
+@@ -37,7 +37,7 @@ def threshold(crop: str) -> float:
+ 
+ def in_window(readings: list[Reading], start: datetime, end: datetime) -> list[Reading]:
+     """The readings taken in [start, end)."""
+-    return [r for r in readings if start < r.taken_at < end]
++    return [r for r in readings if start <= r.taken_at < end]
+ 
+ 
+ def latest(readings: list[Reading]) -> dict[str, Reading]:
+diff --git a/tests/test_soil.py b/tests/test_soil.py
+index e4d46d7..05924a0 100644
+--- a/tests/test_soil.py
++++ b/tests/test_soil.py
+@@ -31,3 +31,7 @@ def test_a_field_below_its_level_gets_an_alert():
+ 
+ def test_a_field_that_recovered_gets_none():
+     assert alerts([r("f1", 0, 10), r("f1", 1, 40)]) == []
++
++
++def test_a_reading_at_the_windows_start_is_in_it():
++    assert in_window([r("f1", 0, 30)], T0, T0 + timedelta(hours=1)) == [r("f1", 0, 30)]

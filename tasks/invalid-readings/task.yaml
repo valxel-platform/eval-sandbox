@@ -1,0 +1,12 @@
+id: invalid-readings
+kind: feature
+title: Ignore faulty sensor readings
+description: 'A faulty sensor sometimes reports moisture below 0 or above 100. Today such a reading can
+
+  hide a real alert (a field at -5 is "dry", a field at 140 hides an earlier dry reading). Add
+
+  `valid(reading) -> bool` (moisture between 0 and 100, both included) and
+
+  `invalid(readings) -> list[Reading]` (the invalid ones, in input order) to `src/job/soil.py`, and make
+
+  `alerts` ignore invalid readings entirely: a field''s latest *valid* reading counts. Add tests.'

@@ -1,0 +1,12 @@
+diff --git a/src/job/soil.py b/src/job/soil.py
+index 6ac6538..93d8cd6 100644
+--- a/src/job/soil.py
++++ b/src/job/soil.py
+@@ -54,6 +54,6 @@ def alerts(readings: list[Reading]) -> list[Alert]:
+     out = []
+     for field_id, r in sorted(latest(readings).items()):
+         level = threshold(r.crop)
+-        if r.moisture <= level:
++        if r.moisture < level:
+             out.append(Alert(field_id, r.crop, r.moisture, level))
+     return out

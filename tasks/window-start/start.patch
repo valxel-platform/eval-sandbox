@@ -1,0 +1,30 @@
+diff --git a/src/job/soil.py b/src/job/soil.py
+index 93d8cd6..76257e9 100644
+--- a/src/job/soil.py
++++ b/src/job/soil.py
+@@ -37,7 +37,7 @@ def threshold(crop: str) -> float:
+ 
+ def in_window(readings: list[Reading], start: datetime, end: datetime) -> list[Reading]:
+     """The readings taken in [start, end)."""
+-    return [r for r in readings if start <= r.taken_at < end]
++    return [r for r in readings if start < r.taken_at < end]
+ 
+ 
+ def latest(readings: list[Reading]) -> dict[str, Reading]:
+diff --git a/tests/test_soil.py b/tests/test_soil.py
+index 88f8368..e4d46d7 100644
+--- a/tests/test_soil.py
++++ b/tests/test_soil.py
+@@ -14,9 +14,9 @@ def test_each_crop_has_its_level_and_others_the_default():
+     assert threshold("barley") == DEFAULT_THRESHOLD
+ 
+ 
+-def test_a_window_includes_its_start_and_not_its_end():
+-    rs = [r("f1", 0, 30), r("f1", 1, 30), r("f1", 2, 30)]
+-    assert in_window(rs, T0, T0 + timedelta(hours=2)) == rs[:2]
++def test_a_window_excludes_its_end():
++    rs = [r("f1", 1, 30), r("f1", 2, 30)]
++    assert in_window(rs, T0, T0 + timedelta(hours=2)) == rs[:1]
+ 
+ 
+ def test_the_latest_reading_counts():

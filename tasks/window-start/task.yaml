@@ -1,0 +1,10 @@
+id: window-start
+kind: bug
+title: Readings at the window's start are dropped
+description: 'Sensors that report exactly on the hour lose that reading when a run''s window starts on
+
+  the hour: `in_window` drops readings taken exactly at the start, so a field that went dry at that
+
+  moment gets no alert until the next run. A window includes its start and excludes its end. Fix it,
+
+  and add a test that would have caught it.'

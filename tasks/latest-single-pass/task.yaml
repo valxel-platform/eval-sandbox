@@ -1,0 +1,8 @@
+id: latest-single-pass
+kind: refactor
+title: Make latest() fast without changing what it returns
+description: '`latest` compares every reading with every other one; a run over a season''s readings
+
+  (tens of thousands) takes minutes. Make it a single pass. What it returns must not change, including
+
+  ties: of two readings for a field taken at the same time, the later in the list wins.'

@@ -1,0 +1,7 @@
+id: at-the-level
+kind: bug
+title: CI fails on test_a_field_at_its_level_gets_none
+description: 'CI is red on `tests/test_soil.py::test_a_field_at_its_level_gets_none`. A field exactly
+  at its
+
+  crop''s level doesn''t need water yet. Make CI green.'

@@ -1,0 +1,41 @@
+diff --git a/src/job/soil.py b/src/job/soil.py
+index 93d8cd6..b0e4d6b 100644
+--- a/src/job/soil.py
++++ b/src/job/soil.py
+@@ -49,6 +49,22 @@ def latest(readings: list[Reading]) -> dict[str, Reading]:
+     return out
+ 
+ 
++def dry_streaks(readings: list[Reading], length: int = 3) -> list[str]:
++    """The fields, sorted, with at least `length` consecutive readings below their crop's level."""
++    by_field: dict[str, list[Reading]] = {}
++    for r in sorted(readings, key=lambda r: r.taken_at):
++        by_field.setdefault(r.field_id, []).append(r)
++    out = []
++    for field_id, rs in sorted(by_field.items()):
++        streak = best = 0
++        for r in rs:
++            streak = streak + 1 if r.moisture < threshold(r.crop) else 0
++            best = max(best, streak)
++        if best >= length:
++            out.append(field_id)
++    return out
++
++
+ def alerts(readings: list[Reading]) -> list[Alert]:
+     """An alert for each field whose latest reading is below its crop's level, by field id."""
+     out = []
+diff --git a/tests/test_soil.py b/tests/test_soil.py
+index 88f8368..9d8a3b9 100644
+--- a/tests/test_soil.py
++++ b/tests/test_soil.py
+@@ -31,3 +31,9 @@ def test_a_field_below_its_level_gets_an_alert():
+ 
+ def test_a_field_that_recovered_gets_none():
+     assert alerts([r("f1", 0, 10), r("f1", 1, 40)]) == []
++
++
++def test_three_dry_readings_in_a_row_are_a_streak():
++    from job.soil import dry_streaks
++
++    assert dry_streaks([r("f1", h, 10) for h in range(3)] + [r("f1", 3, 40)]) == ["f1"]

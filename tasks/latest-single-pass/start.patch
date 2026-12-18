@@ -1,0 +1,17 @@
+diff --git a/src/job/soil.py b/src/job/soil.py
+index 93d8cd6..4b17b6d 100644
+--- a/src/job/soil.py
++++ b/src/job/soil.py
+@@ -43,8 +43,10 @@ def in_window(readings: list[Reading], start: datetime, end: datetime) -> list[R
+ def latest(readings: list[Reading]) -> dict[str, Reading]:
+     """Each field's latest reading; of two taken at the same time, the later in the list."""
+     out: dict[str, Reading] = {}
+-    for r in readings:
+-        if r.field_id not in out or r.taken_at >= out[r.field_id].taken_at:
++    for i, r in enumerate(readings):
++        newer = [o for j, o in enumerate(readings)
++                 if o.field_id == r.field_id and (o.taken_at > r.taken_at or (o.taken_at == r.taken_at and j > i))]
++        if not newer:
+             out[r.field_id] = r
+     return out
+ 
